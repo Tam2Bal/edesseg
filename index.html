@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf2e8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Édességek">
+<title>Édességek Edinának</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lato:wght@400;700;900&display=swap">
+<style>
+/* VOICE: meleg, vidám, nyugodt – mint egy kedves kézzel írt receptfüzet
+   IDEA: a nyomtatott füzet lapjai: bézs sávok, rézbarna címek, szívecskés „edina skála”
+   PICTURE: maga a receptlista és a recept oldal, kipipálható hozzávalókkal
+   COLOUR and TYPE: bézs #faf2e8, rézbarna #c06d2f, kakaó #905a42, karamell #e1aa75; Fredoka + Lato
+   LAYOUT: egy oszlop, telefonra szabva; lista → recept, nagy érintési felületek */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#1f1914);--band:light-dark(#faf2e8,#2b231c);--ink:light-dark(#403d32,#efe6da);--soft:light-dark(#8a7a68,#b9a894);--acc:light-dark(#c06d2f,#e59a5c);--cocoa:light-dark(#905a42,#d6a486);--car:#e1aa75;--line:light-dark(#eadccb,#3d3228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lato,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.ttl{font-family:Fredoka,Lato,sans-serif;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.12em;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:34px 0 10px}
+header h1{font-size:clamp(30px,8vw,44px)}
+header p{margin:6px 0 0;color:var(--cocoa);font-weight:700}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.search{width:100%;height:48px;border:2px solid var(--line);border-radius:24px;padding:0 18px;font:16px Lato,sans-serif;background:var(--band);color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tab{flex:none;height:40px;padding:0 16px;border-radius:20px;border:2px solid var(--line);background:none;font-weight:700;font-size:15px;color:var(--cocoa)}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sec{font-size:14px;color:var(--soft);font-weight:900;margin:22px 0 8px;letter-spacing:.04em}
+.list{list-style:none;margin:0;padding:0}
+.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--band);border-radius:18px;padding:14px 16px;margin-bottom:10px;min-height:72px;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card b{display:block;font-family:Fredoka,sans-serif;font-weight:500;font-size:19px;line-height:1.2;color:var(--ink)}
+.card small{color:var(--soft);font-size:14px}
+.card .go{margin-left:auto;flex:none;color:var(--car);font-size:22px}
+.mini{display:inline-flex;gap:2px;vertical-align:-2px;margin-left:6px}
+.empty{text-align:center;color:var(--soft);padding:40px 10px}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:30px 0 40px}
+</style>
+<main id="home" class="wrap">
+  <header>
+    <h1>Édességek</h1>
+    <p>Edinának, szeretettel ♡</p>
+  </header>
+  <div class="tools">
+    <input id="q" class="search" type="search" placeholder="Keresés: csoki, eper, zab…" aria-label="Recept keresése">
+    <div class="tabs" role="group" aria-label="Szűrés">
+      <button class="tab" data-f="all" aria-pressed="true">Mind</button>
+      <button class="tab" data-f="gyors" aria-pressed="false">Gyors</button>
+      <button class="tab" data-f="hosszu" aria-pressed="false">Kicsit több idő</button>
+      <button class="tab" data-f="kedvenc" aria-pressed="false">Kedvencek</button>
+    </div>
+  </div>
+  <div id="lists"></div>
+  <footer>A szívecskéket te osztod ki: az lesz az edina skála.</footer>
+</main>
+
+<style>
+#rec{display:none}
+body.r #home{display:none}body.r #rec{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.back{height:44px;padding:0 16px 0 10px;border:0;border-radius:22px;background:var(--band);font-weight:700;color:var(--cocoa)}
+.hero{padding:10px 0 18px}
+.hero h2{font-size:clamp(28px,7.5vw,42px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;color:var(--cocoa);font-weight:700;font-size:15px}
+.hearts{display:flex;gap:4px}
+.heart{width:44px;height:44px;border:0;background:none;padding:6px;display:grid;place-items:center}
+.heart svg{width:30px;height:27px;transition:transform .15s}
+.heart:active svg{transform:scale(1.25)}
+.nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.nut div{background:var(--band);border-radius:14px;padding:10px 4px;text-align:center}
+.nut b{display:block;font-size:20px;font-family:Fredoka,sans-serif;font-weight:600;color:var(--ink);white-space:nowrap}
+.nut span{font-size:13px;color:var(--soft)}
+.per{font-size:13px;color:var(--soft);margin-top:6px}
+.band{background:var(--band);margin:22px -18px 0;padding:22px 18px 18px}
+.band h3{font-family:Fredoka,sans-serif;font-weight:600;color:var(--acc);text-transform:lowercase;font-size:26px;margin:0 0 12px;letter-spacing:.03em}
+.portion{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pb{height:44px;min-width:58px;padding:0 12px;border-radius:22px;border:2px solid var(--line);background:var(--bg);font-weight:900;font-size:16px;color:var(--cocoa)}
+.pb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.plabel{font-size:14px;color:var(--soft);margin:0 0 12px}
+.ing{list-style:none;margin:0;padding:0}
+.ing button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:10px 2px;font-weight:700;font-size:17px;line-height:1.4;border-bottom:1px dashed var(--line)}
+.box{flex:none;width:26px;height:26px;border-radius:9px;border:2.5px solid var(--car);margin-top:-1px;display:grid;place-items:center;transition:background .15s}
+.done .box{background:var(--car)}
+.done .box::after{content:"";width:10px;height:6px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.done .t{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
+.reset{margin-top:10px;height:40px;border:0;background:none;color:var(--acc);font-weight:700;padding:0}
+.reset[hidden]{display:none}
+.steps{margin:0;padding:0 0 0 1.4em}
+.steps li{padding:4px 0 10px;font-weight:700}
+.steps li::marker{color:var(--acc);font-family:Fredoka,sans-serif}
+.note{font-size:14px;color:var(--soft);margin:0 0 10px}
+.cheer{text-align:center;font-family:Fredoka,sans-serif;color:var(--acc);font-size:20px;padding:14px 0 0}
+</style>
+<main id="rec" class="wrap" aria-live="polite"></main>
+
+<script>
+{
+const R=[
+// gyors
+{id:"tofu-mousse",t:"Fehérjés tofu mousse",c:"gyors",time:"10 perc + pihentetés",n:[275,8,41,10],per:"adag",i:["180 g bio natúr tofu","1 mérőkanál fehérjepor (vagy 1 tk vanília + 1 ek kakaó + 3 ek méz)","50 g natúr joghurt","1 ek mogyoróvaj (ha van)","diófélék, chia mag (ha van)"],s:["Tedd az összes hozzávalót turmixgépbe, és alaposan turmixold össze.","Azonnal tálalhatod, vagy tedd hűtőbe."]},
+{id:"malnas-chia",t:"Csokis málnás chia puding",c:"gyors",time:"10 perc + pihentetés",n:[336,27,28,15],per:"adag",i:["1 adag csokis fehérjepor","1 ek kakaópor","¼ tk vaníliakivonat","2 ek chia mag","½ csésze növényi tej","1 tk agavé-, juhar- vagy rizsszirup","¼ csésze fagyasztott vagy friss málna","pár szem mandula, felaprítva"],s:["A málna és a mandula kivételével egy jól záródó edényben keverd össze a hozzávalókat, és tedd hűtőbe fél órára, vagy akár egész éjszakára.","Fogyasztás előtt szórd a tetejére a málnát és a mandulát. Extra finom, ha a mandulát illatosra pirítod előtte ;)"]},
+{id:"brownie-zabkasa",t:"Gyors brownie zabkása",c:"gyors",time:"10 perc + pihentetés",n:[320,44,21,6],per:"adag",i:["1 csésze (250 ml) mandula- vagy kókusztej","1 csésze (250 ml) zabpehely","½ csésze (125 ml) natúr, zsírszegény görög joghurt","1-2 ek kakaópor","2-3 ek méz","30 g csokis fehérjepor (vagy extra zabpehely)","étcsoki darabok (ha van)"],s:["Először keverd össze a száraz hozzávalókat, majd add hozzá a többit is.","Oszd el két tálba, és tálald rögtön, vagy hagyd egy éjszakán át a hűtőben."]},
+{id:"datolya-snickers",t:"Datolya Snickers",c:"gyors",time:"15 perc + pihentetés",n:[336,27,28,15],per:"adag",i:["100 g datolya, kimagozva","100 g mogyoróvaj","csipetnyi só","100 g hozzáadott cukor nélküli tejcsoki","pár csepp olaj","10-20 g durvára tört mogyoró (ha van)"],s:["A kimagozott datolyát öntsd le forró vízzel, és hagyd kicsit állni, hogy megpuhuljon.","Sorakoztasd sütőpapírra, és kicsit nyomkodd le.","Kend meg egy kis sóval elkevert mogyoróvajjal, és szórd meg a mogyoró felével.","A csokit egy kis olajjal olvaszd meg, kend a tetejére, és szórd meg a maradék mogyoróval, plusz pár szem sóval.","Tedd hűtőbe, hogy a csoki megdermedjen."]},
+{id:"mikros-suti",t:"Mikrós csokis süti",c:"gyors",time:"5 perc",n:[247,17,10,16],i:["1 tojás (L-es)","1 ek olaj (10 g)","30 g zabpehelyliszt","1 tk (3 g) kakaópor","csipetnyi só és szódabikarbóna","8-10 g édesítő (négyszeres erejű)","1 ek víz (15 g)","1 kocka cukormentes étcsoki (kb. 5 g), apróra vágva"],s:["Az összes hozzávalót keverd simára egy kézi habverővel.","Öntsd a masszát egy bögrébe vagy kis, mikrózható tálkába.","Mikrózd a legmagasabb fokozaton kb. 1,5–2 percig, amíg a teteje rugalmas lesz. Langyosan a legfinomabb."]},
+{id:"chia-puding",t:"Csokis chia puding",c:"gyors",time:"5 perc + pihentetés",n:[159,10,5,12],i:["250 g natúr görög joghurt","15 g chia mag","25 g kókuszreszelék","10 g cukrozatlan kakaópor","7 g édesítő (1:4 arányú)","málna a tetejére"],s:["Keverd össze a joghurtot a chia maggal, a kókuszreszelékkel, a kakaóporral és az édesítővel.","Hagyd állni kb. fél órát a pulton, hogy a chia megpuhuljon, vagy tedd egy éjszakára a hűtőbe.","Szórd meg a tetejét bőven jéghideg málnával. Ha lazábbra szeretnéd, tegyél bele több joghurtot."]},
+{id:"csokis-eper",t:"Csokiba mártott eper",c:"gyors",time:"20 perc",n:[120,14,2,6],i:["500 g eper","50 g étcsokoládé","50 g fehér csokoládé"],s:["Mosd meg az epret, majd töröld teljesen szárazra, különben nem tapad rá a csoki.","Olvaszd fel külön az étcsokit és a fehér csokit gőz felett, és mártsd bele egyenként az epreket.","Tedd őket sütőpapírra, és hagyd pár percig dermedni. Langyos csokival rögtön is ehető."]},
+{id:"eper-falatok",t:"Csokis eper falatok",c:"gyors",time:"20 perc + fagyasztás",n:[249,17,4,18],i:["600 g eper","2 ek méz vagy juharszirup","3 ek chia mag","250 g étcsokoládé (80%-os)","50 g apróra vágott dió (vagy vegyes magvak)","2 ek kókuszolaj","fagyasztva szárított málna a tetejére"],s:["Mosd meg az epret, és villával nyomd szét durvára, maradjanak benne darabok.","Keverd bele a mézet és a chia magot, majd hagyd állni 5–10 percet.","Sütőpapírra kanalazz belőle 6–7 cm-es korongokat, és fagyaszd legalább 2–3 órát.","Olvaszd fel a csokit, és keverd hozzá a kókuszolajat meg a diót.","Mártsd bele a fagyos korongokat, szórd meg málnával, és hagyd megdermedni."]},
+{id:"epres-sajttorta",t:"Epres sajttorta pohárban",c:"gyors",time:"30 perc",n:[217,19,4,14],i:["6 db zabos keksz","20 g olvasztott vaj","300 g eper","200 ml habtejszín","100 g zsírszegény krémsajt","50 g porcukor"],s:["Törd darabosra a kekszet, keverd össze az olvasztott vajjal, és oszd el a poharak alján.","Tegyél félre pár epret díszítésnek, a többit villával nyomd darabosra, és kanalazd a kekszre.","Verd lágyra a tejszínt, add hozzá a porcukrot és a krémsajtot, majd kanalazd a poharakba.","A tetejét díszítsd a félretett eperrel."]},
+{id:"turo-pohar",t:"Csokis túró pohárkrém",c:"gyors",time:"15 perc",n:[197,12,15,10],i:["450 g túró (250 g + 200 g)","50 g étcsokoládé (80%-os)","2 ek méz","1 vaníliarúd kikapart magjai","pirított mogyoró a tetejére (elhagyható)"],s:["Olvaszd fel a csokit gőz felett, és hagyd pár percig hűlni.","A túró nagyobbik részét keverd össze a méz felével, add hozzá a langyos csokit, és keverd simára.","A maradék túrót keverd ki a többi mézzel és a vanília magjaival.","Rétegezd poharakba a két krémet, és szórd meg pirított mogyoróval."]},
+{id:"forro-csoki",t:"Forró csoki",c:"gyors",time:"10 perc",n:[160,15,4,9],i:["500 ml tej","100-150 g étcsokoládé, darabokra törve"],s:["Melegítsd fel a tejet egy lábasban, de ne forrald fel.","Húzd le a tűzről, szórd bele a csokidarabokat, és keverd, amíg teljesen elolvad.","Tedd vissza pár percre kis lángra, és habverővel keverd krémesre. Melegen töltsd bögrékbe."]},
+{id:"tejbegriz",t:"Bogyós tejbegríz",c:"gyors",time:"15 perc",n:[106,17,4,2],i:["1 l tej","12 ek búzadara","6 ek cukor (kevesebb is elég)","200 g bogyós gyümölcs (málna, áfonya, eper)","cukrozatlan kakaópor a tetejére"],s:["Forrald fel a tejet egy lábasban.","Keverd bele a cukrot és a búzadarát, és közepes lángon, folyamatosan kevergetve főzd, amíg besűrűsödik.","Tálkákba szedve rakd meg a tetejét gyümölccsel, és szórd meg egy kevés kakaóporral."]},
+{id:"bogyos-zabkasa",t:"Bogyós zabkása",c:"gyors",time:"10 perc + hűtés",n:[145,24,5,4],i:["285 g zabpehely","910 ml zabital","400 g vegyes bogyós gyümölcs","85 g méz vagy juharszirup","55 g chia mag","15 g őrölt lenmag","1 ek fahéj, egy csipet só","6 ek szeletelt mandula"],s:["Egy nagy tálban keverd össze a zabpelyhet, a chia magot, a lenmagot, a fahéjat és a sót.","Öntsd fel a zabitallal, add hozzá a mézet és a gyümölcs felét, majd keverd össze.","Takard le, és tedd legalább 4 órára, vagy egy éjszakára a hűtőbe.","Tálalás előtt szórd meg a maradék gyümölccsel és a mandulával."]},
+{id:"avokados-mousse",t:"Avokádós csoki mousse",c:"gyors",time:"10 perc + hűtés",n:[231,15,3,17],i:["400 g érett avokádó (csak a húsa)","50 g nyers kakaópor","100 g juharszirup","2 tk vaníliakivonat","¼ tk őrölt kardamom, egy csipet só","1-1 ek pisztácia, kókuszreszelék és aszalt vörösáfonya a tetejére"],s:["Tedd az avokádót, a vaníliát, a kardamomot, a sót, a kakaót és a juharszirupot egy aprítóba vagy turmixba.","Pürésítsd teljesen simára, közben a falára tapadt krémet kaparj le.","Oszd szét poharakba, és tedd 1 órára a hűtőbe.","Tálalás előtt szórd meg pisztáciával, kókuszreszelékkel és vörösáfonyával."]},
+{id:"zab-palacsinta",t:"Banános zab palacsinta",c:"gyors",time:"25 perc",n:[178,22,6,7],i:["240 g finom zabpehely","3 érett banán","6 tojás","30 g vaj + 1 ek olaj a sütéshez","150 g friss bogyós gyümölcs","150 g natúr joghurt","30 ml juharszirup"],s:["Villával törd össze a banánt, majd keverd simára a zabpehellyel, a tojásokkal és a puha vajjal.","Kevés olajjal kikent serpenyőben, közepes lángon süss kis palacsintákat, oldalanként 2–3 percig.","Tálald joghurttal, friss bogyós gyümölccsel és egy kevés juharsziruppal."]},
+// hosszabb
+{id:"afonyas-muffin",t:"Áfonyás joghurtos muffin",c:"hosszu",time:"35 perc",n:[241,33,7,9],i:["1 bögre (2,5 dl) zabpehelyliszt","½ bögre mandulaliszt (vagy búza)","1 csomag sütőpor, 1 mokkáskanál só","2 tojás","1 kis pohár joghurt","½ bögre cukor vagy édesítő","2 nagy teáskanál olvasztott vaj","1 csésze áfonya"],s:["Melegítsd elő a sütőt 180 °C-ra, és bélelj ki egy 12-es muffinsütőt.","Egy nagy tálban keverd össze a száraz hozzávalókat.","Add hozzá a tojásokat, az olvasztott vajat és a joghurtot, majd keverd alaposan össze.","A végén óvatosan forgasd bele az áfonyát.","Oszd el a formákban, és süsd 20–25 percig. Mehet bele citromhéj vagy vanília is."]},
+{id:"granola",t:"Csokis-málnás granola",c:"hosszu",time:"30 perc",n:[586,24,15,48],i:["50 g napraforgómag, 25 g tökmag, 25 g szezámmag","50 g mandula, 50 g dió","10 g kókuszreszelék","15 g olvasztott kókuszolaj","1 tk őrölt fahéj","50 g étcsokoládé + 3 ek víz","30 g fagyasztva szárított málna"],s:["Keverd össze a magvakat, a durvára vágott mandulát és diót, a kókuszreszeléket, a kókuszolajat és a fahéjat.","Terítsd sütőpapíros tepsire, és süsd 160 °C-on 15 percig.","Olvaszd fel a csokit a vízzel, keverd a granolához, és süsd még 3–4 percig, de figyeld, mert könnyen megég.","Hűtsd ki, majd keverd bele a málnát."]},
+{id:"fit-brownie",t:"Fit brownie",c:"hosszu",time:"40 perc",n:[223,36,7,7],i:["2 érett banán","2 tojás","80 g zabpehelyliszt","30 g cukrozatlan kakaópor","40 g méz","1 tk sütőpor, 1 csipet só","40 g étcsokoládé, darabolva"],s:["Melegítsd elő a sütőt 180 °C-ra, és bélelj ki egy 20×20 cm-es formát.","Villával törd pépesre a banánt, és keverd simára a tojással és a mézzel.","Add hozzá a zabpehelylisztet, a kakaót, a sütőport és a sót, végül forgasd bele a csokit.","Simítsd a formába, és süsd 20–22 percig; a közepe maradjon kicsit nedves.","Hagyd kihűlni, és csak utána szeleteld."]},
+{id:"joghurtos-brownie",t:"Joghurtos brownie",c:"hosszu",time:"35 perc",n:[259,37,10,10],i:["200 g görög joghurt","1 tojás","60 g nádcukor","1 tk vaníliakivonat","60 g liszt","30 g cukrozatlan kakaópor","½ tk sütőpor, 1 csipet só","50 g étcsokoládé-darabok"],s:["Melegítsd elő a sütőt 180 °C-ra, és bélelj ki egy 20×20 cm-es formát.","Keverd simára a joghurtot, a tojást, a cukrot és a vaníliát.","Add hozzá a lisztet, a kakaót, a sütőport és a sót, majd forgasd bele a csoki nagyobb részét.","Simítsd a formába, szórd a tetejére a maradék csokit, és süsd 20–25 percig.","Hagyd teljesen kihűlni, mielőtt felszeleteled."]},
+{id:"dios-zabkeksz",t:"Diós zabkeksz",c:"hosszu",time:"30 perc",n:[453,50,12,24],i:["120 g zabpehely","60 g teljes kiőrlésű liszt","50 g dió, aprítva","1 tojás","40 g olvasztott vaj","50 g méz","½ tk szódabikarbóna, ½ tk fahéj"],s:["Melegítsd elő a sütőt 180 °C-ra, és bélelj ki egy tepsit sütőpapírral.","Keverd össze a zabpelyhet, a lisztet, a diót, a szódabikarbónát és a fahéjat.","Egy másik tálban keverd ki a tojást a vajjal és a mézzel, majd add a száraz hozzávalókhoz.","Formázz belőle kis halmokat, és kicsit lapítsd le őket.","Süsd 12–14 percig, amíg aranybarnák, és a tepsin hagyd kihűlni."]},
+{id:"sult-zabkasa",t:"Áfonyás sült zabkása",c:"hosszu",time:"35 perc",n:[141,22,5,4],i:["100 g zabpehely","1 tojás","250 ml tej","1 érett banán","1 ek méz","½ tk sütőpor, ½ tk fahéj","125 g áfonya"],s:["Melegítsd elő a sütőt 180 °C-ra.","Villával törd pépesre a banánt, és keverd ki a tojással, a tejjel és a mézzel.","Add hozzá a zabpelyhet, a sütőport, a fahéjat és az áfonya felét.","Öntsd egy kisebb sütőtálba, a tetejére szórd a maradék áfonyát.","Süsd 25 percig, amíg a teteje megszilárdul. Melegen vagy hidegen is finom."]},
+{id:"crumble",t:"Túrós-áfonyás crumble",c:"hosszu",time:"40 perc",n:[172,20,9,6],i:["250 g áfonya + 1 ek kukoricakeményítő","250 g túró","1 tojás","2 ek méz","80 g zabpehely","30 g olvasztott vaj","½ tk fahéj"],s:["Melegítsd elő a sütőt 180 °C-ra.","Az áfonyát forgasd össze a keményítővel, és terítsd el egy sütőtál alján.","Keverd simára a túrót a tojással és a méz felével, majd kanalazd az áfonyára.","A zabpelyhet morzsold össze a vajjal, a maradék mézzel és a fahéjjal, és szórd a tetejére.","Süsd 25–30 percig, amíg a teteje aranybarna lesz. Langyosan a legjobb."]},
+{id:"epres-torta",t:"Epres joghurtos torta",c:"hosszu",time:"4 óra",n:[147,15,6,7],i:["100 g zabkeksz","30 g olvasztott vaj","500 g görög joghurt","250 g eper","3 ek méz","10 g zselatin + 50 ml víz"],s:["Morzsold össze a kekszet a vajjal, nyomkodd egy kapcsos forma aljába, és tedd hűtőbe.","A zselatint áztasd a vízben 5 percig, majd óvatosan melegítve oldd fel.","Az eper felét turmixold pürére, és keverd simára a joghurttal és a mézzel.","Keverd bele a langyos zselatint, és öntsd az alapra.","Rakd ki a tetejét a maradék eperrel, és hűtsd legalább 4 órát."]},
+{id:"csokis-sajttorta",t:"Csokis sajttorta",c:"hosszu",time:"1 óra + éjszaka",n:[227,22,14,10],i:["100 g zabkeksz + 30 g olvasztott vaj","500 g sovány túró, simára turmixolva","2 tojás","30 g cukrozatlan kakaópor","60 g méz","1 ek kukoricakeményítő","40 g étcsokoládé, olvasztva"],s:["A kekszet morzsold össze a vajjal, és nyomkodd egy kapcsos forma aljába.","Keverd simára a túrót, a tojást, a kakaót, a mézet és a keményítőt.","Add hozzá az olvasztott csokit, és öntsd az alapra.","Süsd 170 °C-on 40–45 percig, majd nyitott ajtónál hagyd a sütőben kihűlni.","Egy éjszakára tedd hűtőbe, és csak utána szeleteld."]}
+];
+
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem("edi:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("edi:"+k,JSON.stringify(v))}catch(e){}}};
+let rates=store.get("rates",{}),checks=store.get("checks",{}),filter="all";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const heart=(on,sz)=>`<svg viewBox="0 0 64 56" width="${sz||30}" height="${(sz||30)*.875}" aria-hidden="true"><path d="M2.5 8.9C-2.7 17.5 1 25.8 5.6 30.2L32.5 56 58.8 30.3C63 25.6 64.7 20.5 63.8 14.9 62.5 7.2 56.1 1.1 48.2.3 43.4-.2 38.7 1.1 35 4.2 34 5 33.2 5.9 32.4 6.9 31.5 5.8 30.4 4.7 29.2 3.8 25 .6 19.7-.7 14.5.3 9.7 1.3 5.3 4.4 2.5 8.9Z" fill="${on?"#e1aa75":"none"}" stroke="#e1aa75" stroke-width="5"/></svg>`;
+
+// --- adag-számolás ---
+const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
+const num=t=>FR[t]??(t.includes("/")?t.split("/").reduce((a,b)=>a/b):parseFloat(t.replace(",",".")));
+const fmt=v=>{if(v>=50)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));const q=Math.round(v*4)/4,w=Math.floor(q),f={0:"",.25:"¼",.5:"½",.75:"¾"}[q-w];return w?w+f:(f||"¼")};
+const N="(\\d+(?:[.,]\\d+)?(?:\\/\\d+)?|[½¼¾⅓⅔])";
+const RX=new RegExp(N+"(?:\\s*([-–])\\s*"+N+")?","g");
+function scale(line,k){if(k===1)return line;return line.replace(RX,(m,a,dash,b,off,str)=>{const after=str.slice(off+m.length),before=str[off-1]||"";if(/^\s*(%|:|×|°|-os|-es|csipet)/.test(after)||/[:×\p{L}]/u.test(before))return m;return fmt(num(a)*k)+(b?(a===b?"-":"–")+fmt(num(b)*k):"")})}
+
+// --- lista ---
+function renderList(){
+  const q=$("#q").value.trim().toLowerCase();
+  let rs=R.filter(r=>!q||(r.t+" "+r.i.join(" ")).toLowerCase().includes(q));
+  if(filter==="gyors"||filter==="hosszu")rs=rs.filter(r=>r.c===filter);
+  if(filter==="kedvenc")rs=rs.filter(r=>(rates[r.id]||0)>=4).sort((a,b)=>rates[b.id]-rates[a.id]);
+  const card=r=>`<li><button class="card" data-id="${r.id}"><span><b>${esc(r.t)}</b><small>${esc(r.time)}${rates[r.id]?`<span class="mini" aria-label="${rates[r.id]} szív">${heart(1,14).repeat(rates[r.id])}</span>`:""}</small></span><span class="go" aria-hidden="true">›</span></button></li>`;
+  let h="";
+  if(!rs.length)h=`<p class="empty">${filter==="kedvenc"&&!q?"Még nincs kedvenc. Adj egy receptnek legalább 4 szívet, és itt lesz.":"Nincs ilyen recept… talán csokival? :)"}</p>`;
+  else if(filter==="kedvenc")h=`<ul class="list" style="margin-top:16px">${rs.map(card).join("")}</ul>`;
+  else for(const [c,lbl] of [["gyors","Gyors és könnyű · 5–20 perc"],["hosszu","Kicsit több idő · 30+ perc"]]){const g=rs.filter(r=>r.c===c);if(g.length)h+=`<p class="sec">${lbl}</p><ul class="list">${g.map(card).join("")}</ul>`}
+  $("#lists").innerHTML=h;
+}
+
+// --- recept ---
+let cur=null,k=1;
+const P=[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]];
+function renderRec(){
+  const r=cur,ch=checks[r.id]||[],rt=rates[r.id]||0;
+  const pl=k===1?"Az eredeti recept mennyiségei.":`${P.find(p=>p[0]===k)[1]}× mennyiség – a hozzávalókat már átszámoltam.`;
+  $("#rec").innerHTML=`
+  <div class="top"><button class="back" id="back">‹ Receptek</button></div>
+  <div class="hero">
+    <h2>${esc(r.t)}</h2>
+    <div class="meta"><span>${esc(r.time)}</span>
+      <span class="hearts" role="group" aria-label="edina skála">${[1,2,3,4,5].map(n=>`<button class="heart" data-h="${n}" aria-label="${n} szív" aria-pressed="${n<=rt}">${heart(n<=rt)}</button>`).join("")}</span></div>
+    <div class="nut"><div><b>${r.n[0]}</b><span>kcal</span></div><div><b>${r.n[1]} g</b><span>szénhidrát</span></div><div><b>${r.n[2]} g</b><span>fehérje</span></div><div><b>${r.n[3]} g</b><span>zsír</span></div></div>
+    <p class="per">${r.per==="adag"?"Egy adagban.":"100 g-ban."}</p>
+  </div>
+  <section class="band">
+    <h3>hozzávalók</h3>
+    <div class="portion" role="group" aria-label="Mennyiség">${P.map(([v,l])=>`<button class="pb" data-k="${v}" aria-pressed="${v===k}">${l}×</button>`).join("")}</div>
+    <p class="plabel">${pl}</p>
+    <ul class="ing">${r.i.map((x,n)=>`<li><button data-i="${n}" class="${ch.includes(n)?"done":""}" aria-pressed="${ch.includes(n)}"><span class="box"></span><span class="t">${esc(scale(x,k))}</span></button></li>`).join("")}</ul>
+    <button class="reset" id="reset" ${ch.length?"":"hidden"}>Pipák törlése</button>
+    ${ch.length===r.i.length?`<p class="cheer">Minden megvan, mehet a sütés-főzés!</p>`:""}
+  </section>
+  <section class="band" style="background:none">
+    <h3>elkészítés</h3>
+    ${k!==1?`<p class="note">A lépésekben szereplő számok az eredeti mennyiségre vonatkoznak.</p>`:""}
+    <ol class="steps">${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  </section>
+  <p style="height:30px"></p>`;
+}
+function open(id,keepK){cur=R.find(r=>r.id===id);if(!cur){close();return}if(!keepK)k=1;document.body.classList.add("r");renderRec();if(!keepK)scrollTo(0,0)}
+function close(){cur=null;document.body.classList.remove("r");renderList()}
+function route(){const h=location.hash.slice(1);if(h.startsWith("recept-"))open(h.slice(7));else close()}
+
+$("#lists").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)location.hash="recept-"+b.dataset.id});
+$("#q").addEventListener("input",renderList);
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;filter=b.dataset.f;document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t===b));renderList()});
+$("#rec").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("#back")){history.length>1&&location.hash?history.back():(location.hash="");return}
+  const h=t.closest(".heart");if(h){const n=+h.dataset.h;rates[cur.id]=rates[cur.id]===n?n-1:n;store.set("rates",rates);renderRec();return}
+  const p=t.closest(".pb");if(p){k=+p.dataset.k;renderRec();return}
+  const i=t.closest("[data-i]");if(i){const n=+i.dataset.i,ch=checks[cur.id]||[];checks[cur.id]=ch.includes(n)?ch.filter(x=>x!==n):[...ch,n];store.set("checks",checks);renderRec();return}
+  if(t.closest("#reset")){delete checks[cur.id];store.set("checks",checks);renderRec()}
+});
+addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
